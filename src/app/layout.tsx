@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     title: "Ceylonya Foods — Pure Goodness, Naturally Grown",
     description: "Pure organic food products, authentic Sri Lankan spices, and everyday grocery essentials.",
     type: "website",
-    images: ["/images/hero/hero-desktop-1.webp"],
+    images: ["/images/hero/hero-desktop-family.webp"],
   },
 };
 

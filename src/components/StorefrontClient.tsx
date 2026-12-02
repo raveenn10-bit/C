@@ -21,7 +21,29 @@ import { CATEGORIES, VERIFIED_BUSINESS } from "@/data/catalog";
 import { useStore } from "@/store/useStore";
 import type { Product } from "@/types/pos";
 
-const HERO_SLIDES = [
+const HERO_SLIDES: {
+  desktop: string; mobile: string; eyebrow: string; title: string; subtitle: string; note: string;
+  align?: "left" | "center"; posDesktop?: string; posMobile?: string;
+}[] = [
+  {
+    desktop: "/images/hero/hero-desktop-spices.webp",
+    mobile: "/images/hero/hero-mobile-spices.webp",
+    eyebrow: "AUTHENTIC CEYLON SPICES",
+    title: "The True Taste of Sri Lanka.",
+    subtitle: "Cinnamon, Turmeric, Cardamom & More.",
+    note: "Pure, carefully selected spices and pantry staples — delivered islandwide to your doorstep.",
+    align: "center",
+  },
+  {
+    desktop: "/images/hero/hero-desktop-family.webp",
+    mobile: "/images/hero/hero-mobile-family.webp",
+    eyebrow: "LOVED BY SRI LANKAN FAMILIES",
+    title: "Groceries for the Whole Family.",
+    subtitle: "Order in a Tap, Delivered with Care.",
+    note: "Fresh produce, lentils, spices and everyday essentials — order from your phone via WhatsApp.",
+    posDesktop: "65% center",
+    posMobile: "center 20%",
+  },
   {
     desktop: "/images/hero/hero-desktop-1.webp",
     mobile: "/images/hero/hero-mobile-1.webp",
@@ -408,12 +430,26 @@ export default function StorefrontClient({ initialSection }: { initialSection?: 
                 transition={{ opacity: { duration: 1.1 }, scale: { duration: 7, ease: "easeOut" } }}
                 className="absolute inset-0"
               >
-                <img src={slide.desktop} alt={slide.title} className="hidden md:block w-full h-full object-cover" />
-                <img src={slide.mobile} alt={slide.title} className="md:hidden w-full h-full object-cover" />
+                <img src={slide.desktop} alt={slide.title} style={{ objectPosition: slide.posDesktop ?? "center" }} className="hidden md:block w-full h-full object-cover" fetchPriority={heroIdx === 0 ? "high" : "auto"} />
+                <img src={slide.mobile} alt={slide.title} style={{ objectPosition: slide.posMobile ?? "center" }} className="md:hidden w-full h-full object-cover" fetchPriority={heroIdx === 0 ? "high" : "auto"} />
               </motion.div>
             </AnimatePresence>
           </motion.div>
-          <div className="absolute inset-0 z-10 bg-gradient-to-t md:bg-gradient-to-r from-forest/95 via-forest/70 to-forest/20" />
+          <AnimatePresence initial={false}>
+            <motion.div
+              key={slide.align === "center" ? "c" : "l"}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.8 }}
+              className={`absolute inset-0 z-10 ${
+                slide.align === "center"
+                  ? "bg-[radial-gradient(ellipse_at_center,rgba(6,61,32,0.55)_0%,rgba(6,61,32,0.35)_45%,rgba(6,61,32,0.15)_75%)]"
+                  : "bg-gradient-to-t md:bg-gradient-to-r from-forest/95 via-forest/65 to-forest/10"
+              }`}
+            />
+          </AnimatePresence>
+          <div className="absolute inset-x-0 bottom-0 h-40 z-10 bg-gradient-to-t from-forest/80 to-transparent md:hidden" />
 
           {/* floating leaves */}
           <div aria-hidden className="absolute inset-0 z-10 pointer-events-none">
@@ -430,9 +466,17 @@ export default function StorefrontClient({ initialSection }: { initialSection?: 
             ))}
           </div>
 
-          <motion.div style={{ opacity: heroFade }} className="relative z-20 max-w-7xl mx-auto px-5 sm:px-6 h-full flex flex-col justify-end md:justify-center pb-24 md:pb-0">
+          <motion.div style={{ opacity: heroFade }} className={`relative z-20 max-w-7xl mx-auto px-5 sm:px-6 h-full flex flex-col pb-28 md:pb-6 ${slide.align === "center" ? "justify-center items-center text-center" : "justify-end md:justify-center"}`}>
             <AnimatePresence mode="wait">
-              <motion.div key={heroIdx} variants={stagger} initial="hidden" animate="show" exit={{ opacity: 0, y: -16, transition: { duration: 0.3 } }} className="max-w-2xl">
+              <motion.div key={heroIdx} variants={stagger} initial="hidden" animate="show" exit={{ opacity: 0, y: -16, transition: { duration: 0.3 } }} className={slide.align === "center" ? "max-w-3xl flex flex-col items-center" : "max-w-2xl"}>
+                {slide.align === "center" && (
+                  <motion.img
+                    variants={{ hidden: { opacity: 0, scale: 0.6, rotate: -20 }, show: { opacity: 1, scale: 1, rotate: 0, transition: { type: "spring", stiffness: 160, damping: 14 } } }}
+                    src="/images/brand/ceylonya-logo.webp"
+                    alt="Ceylonya Foods"
+                    className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-2 border-gold/70 shadow-2xl shadow-black/40 mb-4"
+                  />
+                )}
                 <motion.span variants={fadeUp} className="inline-flex items-center gap-2 text-[10px] sm:text-xs uppercase tracking-[0.2em] text-lime font-semibold mb-3 bg-forest/40 backdrop-blur px-3 py-1.5 rounded-full border border-lime/20">
                   <Leaf className="w-3.5 h-3.5" /> {slide.eyebrow}
                 </motion.span>
@@ -442,10 +486,10 @@ export default function StorefrontClient({ initialSection }: { initialSection?: 
                 <motion.p variants={fadeUp} className="font-serif italic text-lg sm:text-2xl text-gold mb-3 sm:mb-4">
                   {slide.subtitle}
                 </motion.p>
-                <motion.p variants={fadeUp} className="text-sm sm:text-base text-ivory/90 max-w-lg mb-6 sm:mb-7">
+                <motion.p variants={fadeUp} className={`text-sm sm:text-base text-ivory/90 max-w-lg mb-6 sm:mb-7 ${slide.align === "center" ? "mx-auto" : ""}`}>
                   {slide.note}
                 </motion.p>
-                <motion.div variants={fadeUp} className="flex flex-wrap gap-3">
+                <motion.div variants={fadeUp} className={`flex flex-wrap gap-3 ${slide.align === "center" ? "justify-center" : ""}`}>
                   <motion.a
                     whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.96 }}
@@ -468,7 +512,7 @@ export default function StorefrontClient({ initialSection }: { initialSection?: 
           </motion.div>
 
           {/* Slide controls */}
-          <div className="absolute bottom-6 inset-x-0 z-20 max-w-7xl mx-auto px-5 sm:px-6 flex items-center justify-between gap-4">
+          <div className="absolute bottom-14 sm:bottom-16 inset-x-0 z-20 max-w-7xl mx-auto px-5 sm:px-6 flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               {HERO_SLIDES.map((_, i) => (
                 <button key={i} onClick={() => setHeroIdx(i)} aria-label={`Slide ${i + 1}`} className="relative h-1.5 w-10 sm:w-14 rounded-full bg-ivory/25 overflow-hidden">
